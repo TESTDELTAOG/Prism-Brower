@@ -1,0 +1,6 @@
+{
+  "name": "Prism",
+  "description": "Unified Meta-Browser Hub and Multi-Browser Command Center with adaptive workspaces, split-view viewports, privacy shield, and Gemini AI Co-Pilot.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

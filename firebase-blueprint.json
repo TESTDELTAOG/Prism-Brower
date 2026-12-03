@@ -1,0 +1,230 @@
+{
+  "projectId": "gen-lang-client-0026967193",
+  "databaseId": "ai-studio-android-prism-4dd5dff3-b09c-42de-8bfd-a03fbbfd9f83",
+  "entities": {
+    "UserProfile": {
+      "description": "Private user account profile and preference summary",
+      "path": "/users/{userId}",
+      "fields": {
+        "uid": "string",
+        "displayName": "string",
+        "email": "string",
+        "provider": "string",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserWorkspace": {
+      "description": "Private workspace configuration per user",
+      "path": "/users/{userId}/workspaces/{workspaceId}",
+      "fields": {
+        "userId": "string",
+        "key": "string",
+        "name": "string",
+        "subtitle": "string",
+        "iconKey": "string",
+        "defaultBrowserId": "string",
+        "accentPresetKey": "string",
+        "sortOrder": "int",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserTab": {
+      "description": "Private active browser tab synced per user",
+      "path": "/users/{userId}/tabs/{tabId}",
+      "fields": {
+        "userId": "string",
+        "workspaceKey": "string",
+        "browserId": "string",
+        "title": "string",
+        "url": "string",
+        "domain": "string",
+        "activeInEngine": "bool",
+        "ramCostMb": "int",
+        "trackersCount": "int",
+        "pageCategory": "string",
+        "summarySnippet": "string",
+        "lastAccessedAt": "int",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserRoutingRule": {
+      "description": "Private domain auto-routing rule per user",
+      "path": "/users/{userId}/routing_rules/{ruleId}",
+      "fields": {
+        "userId": "string",
+        "pattern": "string",
+        "targetBrowserId": "string",
+        "forcePrivateMode": "bool",
+        "enabled": "bool",
+        "priority": "int",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserBookmark": {
+      "description": "Private cross-browser bookmark per user",
+      "path": "/users/{userId}/bookmarks/{bookmarkId}",
+      "fields": {
+        "userId": "string",
+        "title": "string",
+        "url": "string",
+        "domain": "string",
+        "browserId": "string",
+        "folder": "string",
+        "createdAt": "timestamp"
+      }
+    },
+    "UserHistoryEntry": {
+      "description": "Private cross-browser history entry per user",
+      "path": "/users/{userId}/history/{historyId}",
+      "fields": {
+        "userId": "string",
+        "title": "string",
+        "url": "string",
+        "domain": "string",
+        "browserId": "string",
+        "visitedAt": "int",
+        "createdAt": "timestamp"
+      }
+    },
+    "UserDownload": {
+      "description": "Private cross-browser download record per user",
+      "path": "/users/{userId}/downloads/{downloadId}",
+      "fields": {
+        "userId": "string",
+        "fileName": "string",
+        "sourceUrl": "string",
+        "cleanUrl": "string",
+        "fileType": "string",
+        "browserId": "string",
+        "totalKb": "int",
+        "downloadedKb": "int",
+        "status": "string",
+        "trackersStripped": "int",
+        "privacyVerified": "bool",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserInstalledExtension": {
+      "description": "Private installed Prism Forge extension state per user",
+      "path": "/users/{userId}/installed_extensions/{extensionId}",
+      "fields": {
+        "userId": "string",
+        "extensionId": "string",
+        "name": "string",
+        "enabled": "bool",
+        "targetBrowsersCsv": "string",
+        "installedAt": "timestamp"
+      }
+    },
+    "UserClipboardEntry": {
+      "description": "Private universal clipboard entry per user",
+      "path": "/users/{userId}/clipboard/{clipId}",
+      "fields": {
+        "userId": "string",
+        "content": "string",
+        "sourceBrowserId": "string",
+        "createdAt": "timestamp"
+      }
+    },
+    "UserNote": {
+      "description": "Private scratchpad markdown note per user",
+      "path": "/users/{userId}/notes/{noteId}",
+      "fields": {
+        "userId": "string",
+        "title": "string",
+        "markdownContent": "string",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserVaultEntry": {
+      "description": "Private password and passkey vault item per user",
+      "path": "/users/{userId}/vault/{entryId}",
+      "fields": {
+        "userId": "string",
+        "siteDomain": "string",
+        "username": "string",
+        "passkeyEnabled": "bool",
+        "passwordHint": "string",
+        "updatedAt": "timestamp"
+      }
+    },
+    "ForgeExtension": {
+      "description": "Prism Forge community extension with mandatory 7-day AI safety verification gate",
+      "path": "/extensions/{extensionId}",
+      "fields": {
+        "name": "string",
+        "summary": "string",
+        "category": "string",
+        "version": "string",
+        "creatorUid": "string",
+        "creatorName": "string",
+        "compatibleBrowsersCsv": "string",
+        "scriptBody": "string",
+        "effectType": "string",
+        "reviewStatus": "string",
+        "aiSafetyPassed": "bool",
+        "aiVerdictReason": "string",
+        "submittedAt": "timestamp",
+        "reviewEndsAt": "timestamp",
+        "updatedAt": "timestamp",
+        "installCount": "int"
+      }
+    },
+    "UserThemeProfile": {
+      "description": "Cloud-synced Prism layout and theme studio profile per user",
+      "path": "/users/{userId}/theme_profiles/{profileId}",
+      "fields": {
+        "userId": "string",
+        "themeCode": "string",
+        "accentPreset": "string",
+        "themeMode": "string",
+        "dockMode": "string",
+        "wallpaperMode": "string",
+        "wallpaperDimAlpha": "number",
+        "slideshowIntervalMinutes": "int",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserSiteTheme": {
+      "description": "Cloud-synced per-site CSS and palette overrides",
+      "path": "/users/{userId}/site_themes/{siteId}",
+      "fields": {
+        "userId": "string",
+        "domain": "string",
+        "presetKey": "string",
+        "customBgHex": "string",
+        "customTextHex": "string",
+        "customAccentHex": "string",
+        "fontOptionKey": "string",
+        "customCss": "string",
+        "enabled": "bool",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserQuickDial": {
+      "description": "Cloud-synced start-page quick dial shortcuts",
+      "path": "/users/{userId}/quick_dials/{dialId}",
+      "fields": {
+        "userId": "string",
+        "title": "string",
+        "url": "string",
+        "accentHex": "int",
+        "sortOrder": "int",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserCloudFile": {
+      "description": "Private cloud storage snapshot for wallpapers, offline archives, and theme backups",
+      "path": "/users/{userId}/cloud_files/{fileId}",
+      "fields": {
+        "userId": "string",
+        "fileName": "string",
+        "kind": "string",
+        "mimeType": "string",
+        "sizeBytes": "int",
+        "payloadBase64": "string",
+        "updatedAt": "timestamp"
+      }
+    }
+  }
+}

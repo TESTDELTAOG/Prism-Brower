@@ -1,0 +1,400 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'provider', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'provider', 'updatedAt'])
+        && data.uid == userId
+        && isValidString(data.displayName, 1, 80)
+        && (!('email' in data) || isValidString(data.email, 0, 160))
+        && data.provider in ['GOOGLE', 'APPLE']
+        && data.updatedAt is timestamp
+        && data.updatedAt <= request.time;
+    }
+
+    function isValidWorkspace(data, userId) {
+      return data.keys().hasAll(['userId', 'key', 'name', 'subtitle', 'iconKey', 'defaultBrowserId', 'accentPresetKey', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'key', 'name', 'subtitle', 'iconKey', 'defaultBrowserId', 'accentPresetKey', 'sortOrder', 'updatedAt'])
+        && data.userId == userId
+        && isValidString(data.key, 1, 64)
+        && isValidString(data.name, 1, 80)
+        && isValidString(data.subtitle, 0, 160)
+        && isValidString(data.iconKey, 1, 32)
+        && isValidString(data.defaultBrowserId, 1, 32)
+        && isValidString(data.accentPresetKey, 1, 32)
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTab(data, userId) {
+      return data.keys().hasAll(['userId', 'workspaceKey', 'browserId', 'title', 'url', 'domain', 'activeInEngine', 'ramCostMb', 'trackersCount', 'pageCategory', 'summarySnippet', 'lastAccessedAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'workspaceKey', 'browserId', 'title', 'url', 'domain', 'activeInEngine', 'ramCostMb', 'trackersCount', 'pageCategory', 'summarySnippet', 'lastAccessedAt', 'updatedAt'])
+        && data.userId == userId
+        && isValidString(data.workspaceKey, 1, 64)
+        && isValidString(data.browserId, 1, 32)
+        && isValidString(data.title, 1, 240)
+        && isValidString(data.url, 1, 2048)
+        && isValidString(data.domain, 1, 255)
+        && data.activeInEngine is bool
+        && data.ramCostMb is int && data.ramCostMb >= 0 && data.ramCostMb <= 16384
+        && data.trackersCount is int && data.trackersCount >= 0 && data.trackersCount <= 100000
+        && isValidString(data.pageCategory, 0, 80)
+        && isValidString(data.summarySnippet, 0, 1000)
+        && data.lastAccessedAt is int && data.lastAccessedAt >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRoutingRule(data, userId) {
+      return data.keys().hasAll(['userId', 'pattern', 'targetBrowserId', 'forcePrivateMode', 'enabled', 'priority', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'pattern', 'targetBrowserId', 'forcePrivateMode', 'enabled', 'priority', 'updatedAt'])
+        && data.userId == userId
+        && isValidString(data.pattern, 1, 160)
+        && isValidString(data.targetBrowserId, 1, 32)
+        && data.forcePrivateMode is bool
+        && data.enabled is bool
+        && data.priority is int && data.priority >= 0 && data.priority <= 1000
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBookmark(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'url', 'domain', 'browserId', 'folder', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'title', 'url', 'domain', 'browserId', 'folder', 'createdAt'])
+        && data.userId == userId
+        && isValidString(data.title, 1, 240)
+        && isValidString(data.url, 1, 2048)
+        && isValidString(data.domain, 1, 255)
+        && isValidString(data.browserId, 1, 32)
+        && isValidString(data.folder, 1, 80)
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidHistory(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'url', 'domain', 'browserId', 'visitedAt', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'title', 'url', 'domain', 'browserId', 'visitedAt', 'createdAt'])
+        && data.userId == userId
+        && isValidString(data.title, 1, 240)
+        && isValidString(data.url, 1, 2048)
+        && isValidString(data.domain, 1, 255)
+        && isValidString(data.browserId, 1, 32)
+        && data.visitedAt is int && data.visitedAt >= 0
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidDownload(data, userId) {
+      return data.keys().hasAll(['userId', 'fileName', 'sourceUrl', 'cleanUrl', 'fileType', 'browserId', 'totalKb', 'downloadedKb', 'status', 'trackersStripped', 'privacyVerified', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'fileName', 'sourceUrl', 'cleanUrl', 'fileType', 'browserId', 'totalKb', 'downloadedKb', 'status', 'trackersStripped', 'privacyVerified', 'updatedAt'])
+        && data.userId == userId
+        && isValidString(data.fileName, 1, 240)
+        && isValidString(data.sourceUrl, 1, 2048)
+        && isValidString(data.cleanUrl, 1, 2048)
+        && isValidString(data.fileType, 1, 32)
+        && isValidString(data.browserId, 1, 32)
+        && data.totalKb is int && data.totalKb >= 0
+        && data.downloadedKb is int && data.downloadedKb >= 0 && data.downloadedKb <= data.totalKb
+        && data.status in ['DOWNLOADING', 'PAUSED', 'COMPLETED', 'FAILED']
+        && data.trackersStripped is int && data.trackersStripped >= 0
+        && data.privacyVerified is bool
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInstalledExtension(data, userId) {
+      return data.keys().hasAll(['userId', 'extensionId', 'name', 'enabled', 'targetBrowsersCsv', 'installedAt'])
+        && data.keys().hasOnly(['userId', 'extensionId', 'name', 'enabled', 'targetBrowsersCsv', 'installedAt'])
+        && data.userId == userId
+        && isValidString(data.extensionId, 1, 128)
+        && isValidString(data.name, 1, 80)
+        && data.enabled is bool
+        && isValidString(data.targetBrowsersCsv, 1, 200)
+        && data.installedAt is timestamp && data.installedAt <= request.time;
+    }
+
+    function isValidClipboard(data, userId) {
+      return data.keys().hasAll(['userId', 'content', 'sourceBrowserId', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'content', 'sourceBrowserId', 'createdAt'])
+        && data.userId == userId
+        && isValidString(data.content, 1, 4000)
+        && isValidString(data.sourceBrowserId, 1, 32)
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidNote(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'markdownContent', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'markdownContent', 'updatedAt'])
+        && data.userId == userId
+        && isValidString(data.title, 1, 160)
+        && isValidString(data.markdownContent, 0, 10000)
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidVaultEntry(data, userId) {
+      return data.keys().hasAll(['userId', 'siteDomain', 'username', 'passkeyEnabled', 'passwordHint', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'siteDomain', 'username', 'passkeyEnabled', 'passwordHint', 'updatedAt'])
+        && data.userId == userId
+        && isValidString(data.siteDomain, 1, 255)
+        && isValidString(data.username, 1, 160)
+        && data.passkeyEnabled is bool
+        && isValidString(data.passwordHint, 1, 160)
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidThemeProfile(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'themeCode', 'accentPreset', 'themeMode', 'dockMode',
+        'wallpaperMode', 'wallpaperDimAlpha', 'slideshowIntervalMinutes', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'themeCode', 'accentPreset', 'themeMode', 'dockMode',
+        'wallpaperMode', 'wallpaperDimAlpha', 'slideshowIntervalMinutes', 'updatedAt'
+      ])
+      && data.userId == userId
+      && isValidString(data.themeCode, 1, 4000)
+      && isValidString(data.accentPreset, 1, 32)
+      && isValidString(data.themeMode, 1, 16)
+      && isValidString(data.dockMode, 1, 32)
+      && isValidString(data.wallpaperMode, 1, 32)
+      && data.wallpaperDimAlpha is number && data.wallpaperDimAlpha >= 0.1 && data.wallpaperDimAlpha <= 1.0
+      && data.slideshowIntervalMinutes is int && data.slideshowIntervalMinutes >= 0 && data.slideshowIntervalMinutes <= 60
+      && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSiteTheme(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'domain', 'presetKey', 'customBgHex', 'customTextHex',
+        'customAccentHex', 'fontOptionKey', 'customCss', 'enabled', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'domain', 'presetKey', 'customBgHex', 'customTextHex',
+        'customAccentHex', 'fontOptionKey', 'customCss', 'enabled', 'updatedAt'
+      ])
+      && data.userId == userId
+      && isValidString(data.domain, 1, 255)
+      && isValidString(data.presetKey, 1, 32)
+      && isValidString(data.customBgHex, 1, 16)
+      && isValidString(data.customTextHex, 1, 16)
+      && isValidString(data.customAccentHex, 1, 16)
+      && isValidString(data.fontOptionKey, 1, 32)
+      && isValidString(data.customCss, 0, 4000)
+      && data.enabled is bool
+      && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuickDial(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'url', 'accentHex', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'url', 'accentHex', 'sortOrder', 'updatedAt'])
+        && data.userId == userId
+        && isValidString(data.title, 1, 80)
+        && isValidString(data.url, 1, 2048)
+        && data.accentHex is int
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 500
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudFile(data, userId) {
+      return data.keys().hasAll(['userId', 'fileName', 'kind', 'mimeType', 'sizeBytes', 'payloadBase64', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'fileName', 'kind', 'mimeType', 'sizeBytes', 'payloadBase64', 'updatedAt'])
+        && data.userId == userId
+        && isValidString(data.fileName, 1, 160)
+        && data.kind in ['WALLPAPER', 'ARCHIVE', 'THEME_BACKUP']
+        && isValidString(data.mimeType, 1, 80)
+        && data.sizeBytes is int && data.sizeBytes >= 1 && data.sizeBytes <= 750000
+        && isValidString(data.payloadBase64, 1, 700000)
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExtension(data) {
+      return data.keys().hasAll([
+        'name', 'summary', 'category', 'version', 'creatorUid', 'creatorName',
+        'compatibleBrowsersCsv', 'scriptBody', 'effectType', 'reviewStatus',
+        'aiSafetyPassed', 'aiVerdictReason', 'submittedAt', 'reviewEndsAt',
+        'updatedAt', 'installCount'
+      ])
+      && data.keys().hasOnly([
+        'name', 'summary', 'category', 'version', 'creatorUid', 'creatorName',
+        'compatibleBrowsersCsv', 'scriptBody', 'effectType', 'reviewStatus',
+        'aiSafetyPassed', 'aiVerdictReason', 'submittedAt', 'reviewEndsAt',
+        'updatedAt', 'installCount'
+      ])
+      && isValidString(data.name, 2, 60)
+      && isValidString(data.summary, 5, 240)
+      && data.category in ['PRIVACY', 'PRODUCTIVITY', 'APPEARANCE', 'DEVELOPER', 'AI_TOOLS']
+      && isValidString(data.version, 1, 24)
+      && isValidString(data.creatorUid, 1, 128)
+      && isValidString(data.creatorName, 1, 80)
+      && isValidString(data.compatibleBrowsersCsv, 1, 200)
+      && isValidString(data.scriptBody, 5, 4000)
+      && data.effectType in ['DARK_READER', 'ZEN_FOCUS', 'TRACKER_SHIELD', 'DEV_INSPECTOR', 'CUSTOM_SCRIPT']
+      && data.reviewStatus in ['PENDING_7_DAY_REVIEW', 'APPROVED', 'REJECTED']
+      && data.aiSafetyPassed is bool
+      && isValidString(data.aiVerdictReason, 1, 400)
+      && data.submittedAt is timestamp
+      && data.reviewEndsAt is timestamp
+      && data.updatedAt is timestamp
+      && data.installCount is int && data.installCount >= 0 && data.installCount <= 10000000;
+    }
+
+    // Strict private per-user profile & subcollections
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create, update: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId);
+      allow delete: if isOwner(userId);
+
+      match /workspaces/{workspaceId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(workspaceId) && isValidWorkspace(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /tabs/{tabId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(tabId) && isValidTab(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /routing_rules/{ruleId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(ruleId) && isValidRoutingRule(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(bookmarkId) && isValidBookmark(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /history/{historyId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(historyId) && isValidHistory(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /downloads/{downloadId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(downloadId) && isValidDownload(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /installed_extensions/{extensionId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(extensionId) && isValidInstalledExtension(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /clipboard/{clipId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(clipId) && isValidClipboard(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /notes/{noteId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(noteId) && isValidNote(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /vault/{entryId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(entryId) && isValidVaultEntry(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /theme_profiles/{profileId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(profileId) && isValidThemeProfile(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /site_themes/{siteId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(siteId) && isValidSiteTheme(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /quick_dials/{dialId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(dialId) && isValidQuickDial(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /cloud_files/{fileId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(fileId) && isValidCloudFile(incoming(), userId);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Prism Forge Extensions — hidden from public until 7-day AI safety review clears
+    match /extensions/{extensionId} {
+      allow get: if isSignedIn() && (existing().reviewStatus == 'APPROVED' || existing().creatorUid == request.auth.uid);
+      allow list: if isSignedIn() && (existing().reviewStatus == 'APPROVED' || existing().creatorUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && isValidId(extensionId)
+        && isValidExtension(incoming())
+        && incoming().creatorUid == request.auth.uid
+        && incoming().reviewStatus in ['PENDING_7_DAY_REVIEW', 'REJECTED']
+        && incoming().installCount == 0
+        && incoming().submittedAt <= request.time
+        && incoming().updatedAt <= request.time
+        && incoming().reviewEndsAt >= incoming().submittedAt;
+
+      allow update: if isSignedIn() && isValidExtension(incoming()) && (
+        (
+          existing().creatorUid == request.auth.uid
+          && incoming().creatorUid == existing().creatorUid
+          && incoming().submittedAt == existing().submittedAt
+          && incoming().reviewEndsAt == existing().reviewEndsAt
+          && incoming().installCount == existing().installCount
+          && incoming().updatedAt <= request.time
+          && (
+            incoming().reviewStatus == existing().reviewStatus
+            || (
+              existing().reviewStatus == 'PENDING_7_DAY_REVIEW'
+              && existing().aiSafetyPassed == true
+              && incoming().reviewStatus == 'APPROVED'
+              && request.time >= existing().reviewEndsAt
+            )
+          )
+        )
+        || (
+          existing().reviewStatus == 'APPROVED'
+          && incoming().diff(existing()).affectedKeys().hasOnly(['installCount', 'updatedAt'])
+          && incoming().installCount == existing().installCount + 1
+          && incoming().updatedAt <= request.time
+        )
+      );
+
+      allow delete: if isSignedIn() && existing().creatorUid == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
